@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Exercício Prático Django - Catálogo de Filmes</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 15mm;
+        }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            font-size: 11pt;
+            line-height: 1.4;
+            color: #222;
+            margin: 0;
+            padding: 0;
+        }
+        h1 {
+            color: #0d47a1;
+            border-bottom: 2px solid #0d47a1;
+            padding-bottom: 5px;
+            font-size: 18pt;
+            text-align: center;
+            margin-top: 0;
+        }
+        h2 {
+            color: #1565c0;
+            font-size: 13pt;
+            margin-top: 18px;
+            margin-bottom: 8px;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 3px;
+            page-break-after: avoid;
+        }
+        h3 {
+            font-size: 11pt;
+            margin-top: 10px;
+            margin-bottom: 5px;
+            color: #333;
+        }
+        p, li {
+            margin-bottom: 4px;
+            margin-top: 2px;
+        }
+        ul, ol {
+            padding-left: 20px;
+            margin-top: 4px;
+            margin-bottom: 8px;
+        }
+        pre {
+            background-color: #f5f5f5;
+            border: 1px solid #ddd;
+            border-left: 4px solid #1565c0;
+            padding: 8px 10px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 9pt;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            margin: 6px 0 10px 0;
+            page-break-inside: avoid;
+        }
+        code {
+            font-family: 'Consolas', monospace;
+            background-color: #eee;
+            padding: 2px 4px;
+            font-size: 9.5pt;
+            border-radius: 3px;
+        }
+        .info-box {
+            background-color: #e3f2fd;
+            border: 1px solid #bbdefb;
+            padding: 8px 12px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+        .info-box ul {
+            margin: 0;
+            padding-left: 18px;
+        }
+        .step {
+            page-break-inside: avoid;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🎬 Guia Prático: Catálogo de Filmes com Avaliações</h1>
+
+    <div class="info-box">
+        <strong>📋 Resumo dos Nomes do Projeto:</strong>
+        <ul>
+            <li><strong>Ambiente Virtual (venv):</strong> <code>FilmesVenv</code></li>
+            <li><strong>Projeto Django:</strong> <code>Filmes</code></li>
+            <li><strong>Aplicativo (App):</strong> <code>FilmesApp</code></li>
+            <li><strong>Sistema Operacional:</strong> Windows (Prompt de Comando / <code>cmd</code>)</li>
+        </ul>
+    </div>
+
+    <h2>📍 ETAPA 1: Criando e Ativando o Ambiente Virtual (venv)</h2>
+    <ol>
+        <li>Abra o Prompt de Comando (<code>cmd</code>) e acesse a pasta de projetos.</li>
+        <li>Crie o ambiente virtual:
+            <pre><code>python -m venv FilmesVenv</code></pre>
+        </li>
+        <li>Acesse a pasta e ative a venv:
+            <pre><code>cd FilmesVenv
+Scripts\activate</code></pre>
+            <em>(Verifique se <code>(FilmesVenv)</code> aparece no início da linha)</em>
+			<br>
+			<em>Atenção: Antes de continuar sai da pasta script (cd..)</em>
+        </li>
+    </ol>
+
+    <h2>📍 ETAPA 2: Instalando Dependências e Criando o Projeto</h2>
+    <ol>
+        <li>Instale o Django e o Pillow (gerenciador de imagens):
+            <pre><code>pip install django</code></pre>
+			<pre><code>pip install pillow</code></pre>
+        </li>
+        <li>Crie o projeto Django chamado <code>Filmes</code>:
+            <pre><code>django-admin startproject Filmes</code></pre>
+        </li>
+        <li>Acesse a pasta do projeto:
+            <pre><code>cd Filmes</code></pre>
+        </li>
+    </ol>
+
+    <h2>📍 ETAPA 3: Criando o App e Configurações Globais</h2>
+    <ol>
+        <li>Crie o app chamado <code>FilmesApp</code>:
+            <pre><code>python manage.py startapp FilmesApp</code></pre>
+        </li>
+        <li>Abra <code>Filmes\settings.py</code> e configure o aplicativo, idioma, estáticos e mídias:
+            <pre><code>import os
+
+INSTALLED_APPS = [
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+    'FilmesApp',
+]
+
+LANGUAGE_CODE = 'pt-br'
+TIME_ZONE = 'America/Sao_Paulo'
+USE_I18N = True
+USE_TZ = True
+
+STATIC_URL = 'static/'
+STATICFILES_DIRS = [os.path.join(BASE_DIR, 'static')]
+
+MEDIA_URL = '/media/'
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media')</code></pre>
+        </li>
+        <li>Abra <code>Filmes\urls.py</code> para configurar a rota principal e arquivos de mídia:
+            <pre><code>from django.contrib import admin
+from django.urls import path, include
+from django.conf import settings
+from django.conf.urls.static import static
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('', include('FilmesApp.urls')),
+]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)</code></pre>
+        </li>
+    </ol>
+
+    <h2>📍 ETAPA 4: Definindo os Models e Criando o Banco</h2>
+    <p>Abra <code>FilmesApp\models.py</code> e defina as entidades:</p>
+    <pre><code>from django.db import models
+from django.core.validators import MinValueValidator, MaxValueValidator
+
+class Genero(models.Model):
+    nome = models.CharField(max_length=50)
+
+    def __str__(self):
+        return self.nome
+
+class Filme(models.Model):
+    titulo = models.CharField(max_length=100)
+    sinopse = models.TextField(max_length=1000)
+    ano_lancamento = models.IntegerField()
+    duracao_minutos = models.IntegerField()
+    foto = models.ImageField(upload_to='capas_filmes/', null=True, blank=True)
+    genero = models.ForeignKey(Genero, on_delete=models.CASCADE)
+
+    def __str__(self):
+        return self.titulo
+
+class Avaliacao(models.Model):
+    filme = models.ForeignKey(Filme, on_delete=models.CASCADE, related_name='avaliacoes')
+    nome = models.CharField(max_length=100)
+    email = models.EmailField()
+    nota = models.IntegerField(validators=[MinValueValidator(1), MaxValueValidator(10)])
+    comentario = models.TextField(max_length=1000)
+    data_criacao = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.nome} - {self.filme.titulo} ({self.nota}/10)"</code></pre>
+
+    <p>Execute as migrações no terminal:</p>
+    <pre><code>python manage.py makemigrations
+python manage.py migrate</code></pre>
+
+    <h2>📍 ETAPA 5: Painel Admin e Formulários</h2>
+    <ol>
+        <li>Crie o administrador: <code>python manage.py createsuperuser</code></li>
+        <li>Configure o arquivo <code>FilmesApp\admin.py</code>:
+            <pre><code>from django.contrib import admin
+from .models import Genero, Filme, Avaliacao
+
+class FilmeAdmin(admin.ModelAdmin):
+    list_display = ['id', 'titulo', 'genero', 'ano_lancamento']
+    list_filter = ['genero', 'ano_lancamento']
+    search_fields = ['titulo']
+
+class AvaliacaoAdmin(admin.ModelAdmin):
+    list_display = ['id', 'filme', 'nome', 'nota', 'data_criacao']
+    list_filter = ['nota', 'filme']
+
+admin.site.register(Genero)
+admin.site.register(Filme, FilmeAdmin)
+admin.site.register(Avaliacao, AvaliacaoAdmin)</code></pre>
+        </li>
+        <li>Crie o arquivo <code>FilmesApp\forms.py</code>:
+            <pre><code>from django import forms
+from .models import Avaliacao
+
+class AvaliacaoForm(forms.ModelForm):
+    class Meta:
+        model = Avaliacao
+        fields = ['nome', 'email', 'nota', 'comentario']</code></pre>
+        </li>
+    </ol>
+
+    <h2>📍 ETAPA 6: Views e URLs do App</h2>
+    <p>Edite o arquivo <code>FilmesApp\views.py</code>:</p>
+    <pre><code>from django.shortcuts import render, redirect
+from .models import Filme, Genero
+from .forms import AvaliacaoForm
+
+def home(request):
+    genero_id = request.GET.get('genero')
+    generos = Genero.objects.all()
+    filmes = Filme.objects.filter(genero_id=genero_id) if genero_id else Filme.objects.all()
+
+    contexto = {'filmes': filmes, 'generos': generos, 'genero_selecionado': genero_id}
+    return render(request, 'home.html', contexto)
+
+def detalhes_filme(request, filme_id):
+    filme = Filme.objects.get(pk=filme_id)
+    avaliacoes = filme.avaliacoes.all().order_by('-data_criacao')
+
+    if request.method == 'POST':
+        form = AvaliacaoForm(request.POST)
+        if form.is_valid():
+            avaliacao = form.save(commit=False)
+            avaliacao.filme = filme
+            avaliacao.save()
+            return redirect('detalhes_filme', filme_id=filme.id)
+    else:
+        form = AvaliacaoForm()
+
+    contexto = {'filme': filme, 'avaliacoes': avaliacoes, 'form': form}
+    return render(request, 'detalhes.html', contexto)</code></pre>
+
+    <p>Crie o arquivo <code>FilmesApp\urls.py</code>:</p>
+    <pre><code>from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('', views.home, name='home'),
+    path('filme/<int:filme_id>/', views.detalhes_filme, name='detalhes_filme'),
+]</code></pre>
+
+    <h2>📍 ETAPA 7: Arquivos Estáticos (CSS)</h2>
+    <p>Crie o arquivo no caminho <code>Filmes\static\css\estilo.css</code>:</p>
+    <pre><code>body { font-family: Arial, sans-serif; background-color: #f4f4f9; margin: 0; padding: 20px; }
+.container { max-width: 900px; margin: 0 auto; }
+h1, h2, h3 { color: #333; }
+.filtro-container { margin-bottom: 25px; text-align: center; }
+.filtro-btn { text-decoration: none; padding: 8px 16px; background-color: #e0e0e0; color: #333; border-radius: 20px; margin: 0 4px; font-weight: bold; }
+.filtro-btn.ativo, .filtro-btn:hover { background-color: #007bff; color: white; }
+.card-filme { display: flex; background: #fff; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); overflow: hidden; }
+.card-filme img { width: 180px; height: 260px; object-fit: cover; }
+.card-conteudo { padding: 15px 20px; flex: 1; }
+.genero-tag { background-color: #28a745; color: white; padding: 3px 8px; border-radius: 4px; font-size: 12px; }
+.btn-avaliar { display: inline-block; margin-top: 10px; padding: 8px 15px; background-color: #ff9800; color: white; text-decoration: none; border-radius: 5px; font-weight: bold; }
+.btn-voltar { display: inline-block; margin-bottom: 20px; color: #007bff; text-decoration: none; font-weight: bold; }
+.secao-avaliacoes, .secao-form { background: #fff; padding: 20px; border-radius: 8px; margin-top: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+.card-avaliacao { border-bottom: 1px solid #eee; padding: 10px 0; }
+.nota-tag { background-color: #17a2b8; color: white; padding: 2px 6px; border-radius: 3px; font-weight: bold; }
+.btn-submit { background-color: #28a745; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; margin-top: 10px; }</code></pre>
+
+    <h2>📍 ETAPA 8: Templates HTML</h2>
+    <p>Crie a pasta <code>FilmesApp\templates\</code> e coloque os arquivos soltos dentro dela:</p>
+
+    <h3>1. <code>FilmesApp\templates\home.html</code></h3>
+    <pre><code>{% load static %}
+&lt;!DOCTYPE html&gt;
+&lt;html lang="pt-br"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;Catálogo de Filmes&lt;/title&gt;
+    &lt;link rel="stylesheet" href="{% static 'css/estilo.css' %}"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;div class="container"&gt;
+        &lt;h1&gt;🎬 Catálogo de Filmes&lt;/h1&gt;
+        &lt;div class="filtro-container"&gt;
+            &lt;a href="{% url 'home' %}" class="filtro-btn {% if not genero_selecionado %}ativo{% endif %}"&gt;Todos&lt;/a&gt;
+            {% for genero in generos %}
+                &lt;a href="?genero={{ genero.id }}" class="filtro-btn {% if genero_selecionado == genero.id|stringformat:'s' %}ativo{% endif %}"&gt;
+                    {{ genero.nome }}
+                &lt;/a&gt;
+            {% endfor %}
+        &lt;/div&gt;
+
+        {% for filme in filmes %}
+            &lt;div class="card-filme"&gt;
+                {% if filme.foto %}
+                    &lt;img src="{{ filme.foto.url }}" alt="{{ filme.titulo }}"&gt;
+                {% else %}
+                    &lt;img src="https://via.placeholder.com/180x260?text=Sem+Foto" alt="Sem Foto"&gt;
+                {% endif %}
+                &lt;div class="card-conteudo"&gt;
+                    &lt;h2&gt;{{ filme.titulo }} &lt;span class="genero-tag"&gt;{{ filme.genero.nome }}&lt;/span&gt;&lt;/h2&gt;
+                    &lt;p&gt;&lt;strong&gt;Ano:&lt;/strong&gt; {{ filme.ano_lancamento }} | &lt;strong&gt;Duração:&lt;/strong&gt; {{ filme.duracao_minutos }} min&lt;/p&gt;
+                    &lt;p&gt;{{ filme.sinopse }}&lt;/p&gt;
+                    &lt;a href="{% url 'detalhes_filme' filme.id %}" class="btn-avaliar"&gt;⭐ Avaliar / Ver Avaliações&lt;/a&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+        {% empty %}
+            &lt;p style="text-align: center;"&gt;Nenhum filme cadastrado neste gênero.&lt;/p&gt;
+        {% endfor %}
+    &lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+    <h3>2. <code>FilmesApp\templates\detalhes.html</code></h3>
+    <pre><code>{% load static %}
+&lt;!DOCTYPE html&gt;
+&lt;html lang="pt-br"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;{{ filme.titulo }} - Detalhes&lt;/title&gt;
+    &lt;link rel="stylesheet" href="{% static 'css/estilo.css' %}"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;div class="container"&gt;
+        &lt;a href="{% url 'home' %}" class="btn-voltar"&gt;← Voltar para a lista&lt;/a&gt;
+
+        &lt;div class="card-filme"&gt;
+            {% if filme.foto %}
+                &lt;img src="{{ filme.foto.url }}" alt="{{ filme.titulo }}"&gt;
+            {% else %}
+                &lt;img src="https://via.placeholder.com/180x260?text=Sem+Foto" alt="Sem Foto"&gt;
+            {% endif %}
+            &lt;div class="card-conteudo"&gt;
+                &lt;h2&gt;{{ filme.titulo }} &lt;span class="genero-tag"&gt;{{ filme.genero.nome }}&lt;/span&gt;&lt;/h2&gt;
+                &lt;p&gt;&lt;strong&gt;Ano:&lt;/strong&gt; {{ filme.ano_lancamento }} | &lt;strong&gt;Duração:&lt;/strong&gt; {{ filme.duracao_minutos }} min&lt;/p&gt;
+                &lt;p&gt;{{ filme.sinopse }}&lt;/p&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div class="secao-form"&gt;
+            &lt;h3&gt;Deixe sua Avaliação&lt;/h3&gt;
+            &lt;form method="POST"&gt;
+                {% csrf_token %}
+                {{ form.as_p }}
+                &lt;button type="submit" class="btn-submit"&gt;Enviar Avaliação&lt;/button&gt;
+            &lt;/form&gt;
+        &lt;/div&gt;
+
+        &lt;div class="secao-avaliacoes"&gt;
+            &lt;h3&gt;Avaliações ({{ avaliacoes.count }})&lt;/h3&gt;
+            {% for avaliacao in avaliacoes %}
+                &lt;div class="card-avaliacao"&gt;
+                    &lt;p&gt;
+                        &lt;strong&gt;{{ avaliacao.nome }}&lt;/strong&gt; - 
+                        &lt;span class="nota-tag"&gt;Nota: {{ avaliacao.nota }}/10&lt;/span&gt; 
+                        &lt;small&gt;({{ avaliacao.data_criacao|date:"d/m/Y H:i" }})&lt;/small&gt;
+                    &lt;/p&gt;
+                    &lt;p&gt;{{ avaliacao.comentario }}&lt;/p&gt;
+                &lt;/div&gt;
+            {% empty %}
+                &lt;p&gt;Nenhuma avaliação cadastrada para este filme ainda.&lt;/p&gt;
+            {% endfor %}
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+    <h2>📍 ETAPA 9: Executando o Servidor</h2>
+    <pre><code>python manage.py runserver</code></pre>
+    <p>Acesse no seu navegador: <code>http://127.0.0.1:8000/</code></p>
+
+</body>
+</html>
